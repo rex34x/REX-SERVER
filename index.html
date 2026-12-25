@@ -1,345 +1,499 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Toor | البوابة الرسمية</title>
-  <style>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ar" dir="rtl"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;Toor Server | سيرفر تور&lt;/title&gt;
+  &lt;style&gt;
     :root {
-      --bg-ice: #1a3c60;
-      --bg-ice-2: #08203d;
-      --card: rgba(15, 39, 64, 0.78);
-      --border: rgba(125, 185, 232, 0.45);
-      --ink: #ffffff;
-      --muted: #a4c5e6;
-      --accent: #0ea5e9;
-      --accent-dark: #0369a1;
-      --text-glow: 0 0 16px rgba(14, 116, 144, 0.4);
+      --bg-deep: #040914;
+      --bg-mid: #08152b;
+      --bg-glow: #0f294d;
+      --ice-primary: #7dd3fc;
+      --ice-bright: #e0f2fe;
+      --ice-accent: #38bdf8;
+      --frost-border: rgba(125, 211, 252, 0.25);
+      --glass: rgba(10, 25, 47, 0.68);
+      --text-main: #f0f9ff;
+      --text-muted: #94a3b8;
+      --radius: 18px;
     }
 
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Arial, system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
       min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 50% 20%, #205080 0%, #0a1118 80%),
-        linear-gradient(135deg, var(--bg-ice), var(--bg-ice-2));
-      padding: 32px 20px 60px;
-      line-height: 1.5;
+      overflow-x: hidden;
+      line-height: 1.7;
     }
 
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    .hero-banner {
-      position: relative;
-      background: rgba(10, 24, 42, 0.6);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-      margin-bottom: 30px;
-    }
-
-    .hero-banner img {
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: auto;
-      max-height: 480px;
-      object-fit: cover;
-      display: block;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
 
-    .hero-content {
-      padding: 24px 28px;
+    /* 5. Splash Screen (10s) */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #0d2547 0%, #040914 75%);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-ring-wrap {
+      position: relative;
+      width: 175px;
+      height: 175px;
+      display: grid;
+      place-items: center;
+    }
+    .splash-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: var(--ice-primary);
+      border-bottom-color: var(--ice-accent);
+      animation: spin 3s linear infinite;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.35);
+    }
+    .splash-brand {
+      font-size: 3.2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fff 0%, #bae6fd 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(125, 211, 252, 0.65));
+      animation: floatLogo 2.6s ease-in-out infinite;
+    }
+    .splash-sub { color: var(--ice-bright); font-size: 1rem; letter-spacing: 6px; opacity: 0.9; }
+    .splash-bar { width: min(300px, 80vw); height: 6px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+    .splash-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #e0f2fe); animation: fillTen 10s linear forwards; }
+    .splash-timer { font-size: 0.95rem; color: var(--ice-primary); }
+    .splash-skip {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--frost-border);
+      padding: 6px 18px;
+      border-radius: 99px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.25s;
+    }
+    .splash-skip:hover { color: #fff; border-color: var(--ice-primary); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes floatLogo { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes fillTen { from { width: 0%; } to { width: 100%; } }
+
+    .wrapper { position: relative; z-index: 1; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(4, 9, 20, 0.78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--frost-border);
+    }
+    nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      background: linear-gradient(180deg, rgba(8, 32, 61, 0.9) 0%, rgba(10, 24, 42, 1) 100%);
-    }
-
-    .logo-box {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .logo-box img {
-      width: 85px;
-      height: 85px;
-      object-fit: contain;
-      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
-    }
-
-    .logo-title h1 {
-      margin: 0;
-      font-size: 1.8rem;
-      letter-spacing: 0.5px;
-    }
-
-    .logo-title p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
       flex-wrap: wrap;
+      gap: 12px;
     }
+    .nav-logo { font-size: 1.4rem; font-weight: 900; color: var(--ice-bright); text-decoration: none; }
+    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.94rem; transition: 0.2s; }
+    .nav-links a:hover { color: var(--ice-primary); }
+
+    section { max-width: 1180px; margin: 0 auto; padding: 68px 20px; }
+    .section-title { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; margin-bottom: 8px; color: var(--ice-bright); }
+    .section-desc { color: var(--text-muted); margin-bottom: 28px; max-width: 720px; }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--frost-border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(125, 211, 252, 0.55); }
 
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 12px 20px;
-      border-radius: 14px;
-      text-decoration: none;
-      font-weight: 600;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
       font-size: 0.95rem;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(3, 105, 161, 0.35);
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      border: 1px solid var(--border);
-    }
-
-    .btn:hover { transform: translateY(-2px); }
-
-    .section-header {
-      margin: 40px 0 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-header h2 {
-      margin: 0;
-      font-size: 1.3rem;
-      text-shadow: var(--text-glow);
-    }
-
-    .section-icon { font-size: 1.3rem; }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
       text-decoration: none;
-      color: var(--ink);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.22s;
+    }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 0 20px rgba(56, 189, 248, 0.32); }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    .btn-ghost { background: rgba(125, 211, 252, 0.08); color: var(--ice-bright); border-color: var(--frost-border); }
+    .btn-ghost:hover { background: rgba(125, 211, 252, 0.18); }
+
+    /* 1. Hero */
+    .hero { text-align: center; padding: 92px 20px 72px; }
+    .hero-badge { display: inline-block; padding: 6px 16px; border-radius: 99px; border: 1px solid var(--frost-border); background: rgba(56,189,248,0.1); color: var(--ice-primary); font-size: 0.9rem; margin-bottom: 16px; }
+    .hero h1 { font-size: clamp(2.3rem, 6vw, 4rem); font-weight: 900; background: linear-gradient(180deg, #fff 0%, #bae6fd 60%, #38bdf8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 14px; }
+    .hero p { max-width: 680px; margin: 0 auto 28px; color: var(--text-muted); font-size: 1.05rem; }
+    .hero-actions, .social-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .social-row { margin-top: 18px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .grid-channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 16px; }
+
+    /* 2. Ticket Form */
+    .form-group { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--ice-bright); font-size: 0.92rem; }
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 10px;
+      border: 1px solid var(--frost-border); background: rgba(4,9,20,0.75);
+      color: var(--text-main); font-family: inherit; font-size: 0.94rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ice-primary); }
+    .ticket-status { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); color: var(--ice-bright); display: none; }
+    .tickets-list { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .ticket-item { padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--frost-border); font-size: 0.88rem; display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+    .ticket-del { background: transparent; border: none; color: #f87171; cursor: pointer; font-weight: 700; }
+
+    /* 3. Channels */
+    .channel-card { text-align: center; }
+    .channel-icon { width: 48px; height: 48px; margin: 0 auto 10px; border-radius: 12px; background: rgba(56,189,248,0.14); border: 1px solid var(--frost-border); display: grid; place-items: center; font-size: 1.3rem; }
+    .channel-name { font-size: 1.15rem; font-weight: 800; color: var(--ice-bright); }
+    .channel-meta { color: var(--text-muted); font-size: 0.86rem; margin: 4px 0 12px; }
+
+    /* 4. Ranks &amp; Meeting */
+    .rank-tabs { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 18px; }
+    .rank-tab { padding: 9px 15px; border-radius: 11px; border: 1px solid var(--frost-border); background: rgba(10,25,47,0.6); color: var(--text-muted); font-family: inherit; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .rank-tab.active, .rank-tab:hover { background: rgba(56,189,248,0.2); color: var(--ice-bright); border-color: var(--ice-primary); }
+    .rank-panel { display: none; }
+    .rank-panel.active { display: block; }
+    .task-list, .meeting-list { padding-right: 20px; display: grid; gap: 9px; }
+    .task-list li::marker, .meeting-list li::marker { color: var(--ice-primary); font-weight: 700; }
+    .meeting-box { margin-top: 24px; border-right: 4px solid var(--ice-primary); background: linear-gradient(135deg, rgba(14,42,78,0.75), rgba(7,19,38,0.82)); }
+
+    footer { text-align: center; padding: 30px 20px; color: var(--text-muted); border-top: 1px solid var(--frost-border); background: rgba(4,9,20,0.85); }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;canvas id="snow-canvas"&gt;&lt;/canvas&gt;
+
+  &lt;!-- 5. Splash Screen --&gt;
+  &lt;div id="splash"&gt;
+    &lt;div class="splash-ring-wrap"&gt;
+      &lt;div class="splash-ring"&gt;&lt;/div&gt;
+      &lt;div class="splash-brand"&gt;Toor&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="splash-sub"&gt;S E R V E R&lt;/div&gt;
+    &lt;div class="splash-bar"&gt;&lt;div class="splash-bar-fill"&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class="splash-timer" id="splash-timer"&gt;جارٍ الدخول خلال 10 ثوانٍ...&lt;/div&gt;
+    &lt;button class="splash-skip" onclick="hideSplash()"&gt;تخطي الدخول&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;div class="wrapper"&gt;
+    &lt;header&gt;
+      &lt;nav&gt;
+        &lt;a href="#hero" class="nav-logo"&gt;❄️ Toor Server&lt;/a&gt;
+        &lt;div class="nav-links"&gt;
+          &lt;a href="#hero"&gt;الرئيسية&lt;/a&gt;
+          &lt;a href="#services"&gt;الخدمات والتيكت&lt;/a&gt;
+          &lt;a href="#channels"&gt;القنوات الصوتية&lt;/a&gt;
+          &lt;a href="#ranks"&gt;هيكلة الرتب&lt;/a&gt;
+          &lt;a href="#meeting"&gt;الاجتماع الدائم&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;!-- 1. Hero Section --&gt;
+    &lt;section id="hero" class="hero"&gt;
+      &lt;div class="hero-badge"&gt;المجتمع الصوتي الأول — تجربة شتوية فخمة&lt;/div&gt;
+      &lt;h1&gt;سيرفر تور — Toor Server&lt;/h1&gt;
+      &lt;p&gt;حيث يجتمع الصوت المميز والاحترام والتنظيم الاحترافي. انضم الآن إلى قنواتنا الصوتية وتواصل مع فريق الإدارة والدعم الفني على مدار الساعة.&lt;/p&gt;
+      &lt;div class="hero-actions"&gt;
+        &lt;a href="https://discord.gg/YOUR_INVITE" target="_blank" rel="noopener" class="btn btn-primary"&gt;🚀 انضم إلى السيرفر&lt;/a&gt;
+        &lt;a href="#channels" class="btn btn-ghost"&gt;🎙️ القنوات الصوتية&lt;/a&gt;
+        &lt;a href="#services" class="btn btn-ghost"&gt;🎫 فتح تذكرة دعم&lt;/a&gt;
+      &lt;/div&gt;
+      &lt;div class="social-row"&gt;
+        &lt;a href="https://www.tiktok.com/@YOUR_TIKTOK" target="_blank" rel="noopener" class="btn btn-ghost"&gt;🎵 حساب تيك توك&lt;/a&gt;
+        &lt;a href="https://t.me/YOUR_CHANNEL" target="_blank" rel="noopener" class="btn btn-ghost"&gt;✈️ تيليجرام&lt;/a&gt;
+        &lt;a href="https://x.com/YOUR_HANDLE" target="_blank" rel="noopener" class="btn btn-ghost"&gt;𝕏 منصة X&lt;/a&gt;
+        &lt;a href="https://instagram.com/YOUR_HANDLE" target="_blank" rel="noopener" class="btn btn-ghost"&gt;📸 إنستقرام&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- 2. Services &amp; Interactive Ticket Form --&gt;
+    &lt;section id="services"&gt;
+      &lt;h2 class="section-title"&gt;الخدمات وقنوات التواصل&lt;/h2&gt;
+      &lt;p class="section-desc"&gt;خدمات متكاملة للأعضاء مع نظام تذاكر تفاعلي يحفظ التذاكر محلياً في متصفحك.&lt;/p&gt;
+      &lt;div class="grid-2"&gt;
+        &lt;div class="card"&gt;
+          &lt;h3&gt;خدمات السيرفر&lt;/h3&gt;
+          &lt;ul class="task-list" style="margin:12px 0 20px;"&gt;
+            &lt;li&gt;دعم فني وتذاكر سريعة للشكاوى والاستفسارات والترقيات.&lt;/li&gt;
+            &lt;li&gt;فعاليات ومسابقات أسبوعية وجوائز مميزة للأعضاء المتفاعلين.&lt;/li&gt;
+            &lt;li&gt;رومات صوتية مستقرة وإشراف متواصل على مدار الساعة.&lt;/li&gt;
+            &lt;li&gt;نظام رتب عادل وواضح يضمن التدرج الإداري الاحترافي.&lt;/li&gt;
+          &lt;/ul&gt;
+          &lt;div style="display:flex; gap:10px; flex-wrap:wrap;"&gt;
+            &lt;a href="https://discord.gg/YOUR_INVITE" target="_blank" rel="noopener" class="btn btn-primary"&gt;ديسكورد الرسمي&lt;/a&gt;
+            &lt;a href="mailto:support@toorserver.com" class="btn btn-ghost"&gt;البريد الإلكتروني&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="card"&gt;
+          &lt;h3&gt;نموذج فتح تذكرة (تيكت)&lt;/h3&gt;
+          &lt;form id="ticket-form" style="margin-top:12px;"&gt;
+            &lt;div class="form-group"&gt;
+              &lt;label for="t-name"&gt;الاسم أو المعرف&lt;/label&gt;
+              &lt;input id="t-name" type="text" required placeholder="مثال: @username" /&gt;
+            &lt;/div&gt;
+            &lt;div class="form-group"&gt;
+              &lt;label for="t-type"&gt;نوع الطلب&lt;/label&gt;
+              &lt;select id="t-type" required&gt;
+                &lt;option value="دعم فني"&gt;دعم فني&lt;/option&gt;
+                &lt;option value="شكوى أو بلاغ"&gt;شكوى أو بلاغ&lt;/option&gt;
+                &lt;option value="طلب ترقية أو تفعيل"&gt;طلب ترقية أو تفعيل&lt;/option&gt;
+                &lt;option value="اقتراح أو شراكة"&gt;اقتراح أو شراكة&lt;/option&gt;
+              &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class="form-group"&gt;
+              &lt;label for="t-msg"&gt;تفاصيل التذكرة&lt;/label&gt;
+              &lt;textarea id="t-msg" rows="3" required placeholder="اكتب تفاصيل طلبك بوضوح..."&gt;&lt;/textarea&gt;
+            &lt;/div&gt;
+            &lt;button type="submit" class="btn btn-primary" style="width:100%;"&gt;إرسال وحفظ التذكرة&lt;/button&gt;
+          &lt;/form&gt;
+          &lt;div id="ticket-status" class="ticket-status"&gt;&lt;/div&gt;
+          &lt;div id="tickets-list" class="tickets-list"&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- 3. 10 Voice Channels (Toor 1 to Toor 10) --&gt;
+    &lt;section id="channels"&gt;
+      &lt;h2 class="section-title"&gt;القنوات الصوتية (Toor 1 – Toor 10)&lt;/h2&gt;
+      &lt;p class="section-desc"&gt;اضغط على أي قناة للانتقال إليها مباشرة.&lt;/p&gt;
+      &lt;div class="grid-channels" id="channels-grid"&gt;&lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- 4. Ranks Structure (7 x 10) &amp; Permanent Admin Meeting --&gt;
+    &lt;section id="ranks"&gt;
+      &lt;h2 class="section-title"&gt;هيكلة الرتب والمهام (7 رتب × 10 مهام)&lt;/h2&gt;
+      &lt;p class="section-desc"&gt;اختر الرتبة لعرض مهامها العشر التفصيلية.&lt;/p&gt;
+      &lt;div class="rank-tabs" id="rank-tabs"&gt;&lt;/div&gt;
+      &lt;div id="rank-panels"&gt;&lt;/div&gt;
+
+      &lt;div id="meeting" class="card meeting-box"&gt;
+        &lt;h3&gt;نظام الاجتماع الإداري الدائم (روم Admin)&lt;/h3&gt;
+        &lt;ul class="meeting-list"&gt;
+          &lt;li&gt;يمثل روم الإدارة (Admin) مركز القيادة اليومي لتبادل المستجدات ومناقشة القضايا العاجلة.&lt;/li&gt;
+          &lt;li&gt;يسهم التواجد الدائم في سرعة الاستجابة للبلاغات وحل النزاعات قبل تفاقمها.&lt;/li&gt;
+          &lt;li&gt;يتيح متابعة أداء المشرفين وفريق الدعم الفني وتوزيع المهام بشكل عادل وفوري.&lt;/li&gt;
+          &lt;li&gt;يعزز الانضباط والعمل الجماعي ويمنع تضارب الصلاحيات أو القرارات الإدارية.&lt;/li&gt;
+          &lt;li&gt;يُسجّل الحضور والمشاركة الفاعلة في الروم كأحد معايير التقييم والترقية.&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;footer&gt;
+      &lt;p&gt;© 2026 Toor Server — جميع الحقوق محفوظة.&lt;/p&gt;
+    &lt;/footer&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    // 1. Splash Screen (10s countdown)
+    let secondsLeft = 10;
+    const splashEl = document.getElementById('splash');
+    const timerEl = document.getElementById('splash-timer');
+    function hideSplash() {
+      splashEl.classList.add('hidden');
+      clearInterval(splashTimer);
+    }
+    const splashTimer = setInterval(() =&gt; {
+      secondsLeft--;
+      if (secondsLeft &lt;= 0) hideSplash();
+      else timerEl.textContent = 'جارٍ الدخول خلال ' + secondsLeft + ' ثوانٍ...';
+    }, 1000);
+
+    // 2. Animated Snow &amp; Stars Canvas
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    for (let i = 0; i &lt; 110; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.8 + 0.8,
+        d: Math.random() * 0.9 + 0.35,
+        s: (Math.random() - 0.5) * 0.6,
+        a: Math.random() * 0.6 + 0.3
+      });
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flakes.forEach(f =&gt; {
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(224, 242, 254, ' + f.a + ')';
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.d;
+        f.x += f.s;
+        if (f.y &gt; canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x &gt; canvas.width) f.x = 0;
+        if (f.x &lt; 0) f.x = canvas.width;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    // 3. Interactive Ticket Form (localStorage)
+    const STORAGE_KEY = 'toor_tickets_v1';
+    const ticketForm = document.getElementById('ticket-form');
+    const ticketStatus = document.getElementById('ticket-status');
+    const ticketsList = document.getElementById('tickets-list');
+
+    function loadTickets() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function saveTickets(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+    function deleteTicket(id) {
+      saveTickets(loadTickets().filter(t =&gt; t.id !== id));
+      renderTickets();
+    }
+    function renderTickets() {
+      const list = loadTickets();
+      ticketsList.innerHTML = list.map(t =&gt;
+        '&lt;div class="ticket-item"&gt;' +
+          '&lt;div&gt;&lt;strong&gt;#' + t.id + '&lt;/strong&gt; — ' + t.name + ' (' + t.type + ')&lt;br&gt;&lt;span style="color:var(--text-muted)"&gt;' + t.msg + '&lt;/span&gt;&lt;/div&gt;' +
+          '&lt;button class="ticket-del" title="حذف" onclick="deleteTicket(\'' + t.id + '\')"&gt;✕&lt;/button&gt;' +
+        '&lt;/div&gt;'
+      ).join('');
+    }
+    ticketForm.addEventListener('submit', e =&gt; {
+      e.preventDefault();
+      const name = document.getElementById('t-name').value.trim();
+      const type = document.getElementById('t-type').value;
+      const msg = document.getElementById('t-msg').value.trim();
+      const id = 'TR-' + Math.floor(1000 + Math.random() * 9000);
+      const list = loadTickets();
+      list.unshift({ id, name, type, msg, at: new Date().toLocaleString('ar-SA') });
+      saveTickets(list);
+      ticketForm.reset();
+      ticketStatus.style.display = 'block';
+      ticketStatus.textContent = 'تم حفظ تذكرتك بنجاح! الرقم المرجعي: ' + id;
+      renderTickets();
+    });
+    renderTickets();
+
+    // 4. 10 Voice Channels (Toor 1 to Toor 10)
+    const channelsGrid = document.getElementById('channels-grid');
+    for (let i = 1; i &lt;= 10; i++) {
+      const card = document.createElement('div');
+      card.className = 'card channel-card';
+      card.innerHTML =
+        '&lt;div class="channel-icon"&gt;🎙️&lt;/div&gt;' +
+        '&lt;div class="channel-name"&gt;Toor ' + i + '&lt;/div&gt;' +
+        '&lt;div class="channel-meta"&gt;قناة صوتية رسمية&lt;/div&gt;' +
+        '&lt;a href="https://discord.gg/YOUR_INVITE" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;"&gt;دخول القناة&lt;/a&gt;';
+      channelsGrid.appendChild(card);
     }
 
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      box-shadow: 0 10px 30px rgba(14, 116, 144, 0.25);
-    }
+    // 5. Ranks Structure (7 ranks x 10 tasks)
+    const RANKS = [
+      { name: '1. الرئيس (Owner)', tasks: [
+        'وضع الرؤية العامة وأهداف سيرفر تور.', 'اعتماد اللوائح والقوانين العليا.', 'تعيين وإعفاء نواب الرئيس والإدارة العليا.',
+        'الإشراف الكامل على استقرار السيرفر.', 'إقرار الشراكات والتحالفات الرسمية.', 'حسم القضايا والنزاعات الكبرى نهائياً.',
+        'مراجعة تقارير الأداء الشهرية للإدارة.', 'اعتماد الميزانيات وجوائز الفعاليات.', 'تمثيل السيرفر رسمياً أمام المنصات.', 'تطوير الهوية البصرية والتقنية للسيرفر.'
+      ]},
+      { name: '2. نائب الرئيس', tasks: [
+        'مساندة الرئيس وتنفيذ توجيهاته.', 'إدارة السيرفر عند غياب الرئيس.', 'متابعة عمل مدير السيرفر ورؤساء الأقسام.',
+        'رفع التقارير الدورية عن حالة المجتمع.', 'اعتماد الترقيات الإدارية المتوسطة.', 'مراجعة الشكاوى الحساسة وتصعيد المهم منها.',
+        'الإشراف على الاجتماعات الإدارية الأسبوعية.', 'تطوير آليات العمل الداخلي للإدارة.', 'حل الخلافات بين المشرفين بحيادية.', 'ضمان جودة تجربة الأعضاء الجدد.'
+      ]},
+      { name: '3. مدير السيرفر', tasks: [
+        'تنظيم سير العمل اليومي في القنوات.', 'توزيع المهام على رؤساء المشرفين.', 'مراقبة نشاط الطاقم الإداري وساعات الحضور.',
+        'إعداد جداول المناوبات في روم Admin.', 'متابعة تنفيذ خطط الفعاليات والمسابقات.', 'تحديث الرومات والصلاحيات التقنية.',
+        'مراجعة سجل العقوبات والتأكد من عدالتها.', 'استقبال مقترحات الأعضاء ودراستها.', 'التنسيق بين فريق الدعم وفريق الفعاليات.', 'رفع تقرير أسبوعي شامل لنائب الرئيس.'
+      ]},
+      { name: '4. رئيس المشرفين', tasks: [
+        'قيادة فريق المشرفين وتوجيههم ميدانياً.', 'تدريب المشرفين الجدد على القوانين.', 'متابعة البلاغات المرفوعة من المشرفين.',
+        'تقييم أداء المشرفين أسبوعياً.', 'التدخل الفوري في المشاكل الصوتية الكبيرة.', 'مراقبة الالتزام بالحيادية والاحترام.',
+        'تغطية النقص في فترات الذروة.', 'التحقق من الأدلة قبل إصدار العقوبات الكبرى.', 'تنظيم اجتماعات دورية مع المشرفين.', 'رفع توصيات الترقية أو الإنذار لمدير السيرفر.'
+      ]},
+      { name: '5. مشرف (Admin)', tasks: [
+        'حفظ النظام في القنوات الصوتية والنصية.', 'التواجد النشط في روم الإدارة الدائم.', 'تنفيذ القوانين بحزم وعدل دون تحيز.',
+        'استقبال بلاغات الأعضاء والتعامل معها فوراً.', 'إصدار التنبيهات والمخالفات حسب اللائحة.', 'الترحيب بالأعضاء الجدد وإرشادهم.',
+        'متابعة القنوات من Toor 1 إلى Toor 10.', 'توثيق المخالفات بالأدلة عند الحاجة.', 'مساعدة فريق الدعم في أوقات الضغط.', 'رفع تقرير مختصر نهاية كل فترة مناوبة.'
+      ]},
+      { name: '6. الدعم الفني (Support)', tasks: [
+        'الرد السريع على التذاكر (Tickets).', 'حل المشاكل التقنية البسيطة للأعضاء.', 'توجيه طلبات الترقية للجهة المختصة.',
+        'التحقق من صحة الشكاوى وتصنيفها.', 'مساعدة الأعضاء في تفعيل الحسابات.', 'تحديث حالة التذاكر وإغلاقها بعد الحل.',
+        'الحفاظ على أسلوب لبق واحترافي بالرد.', 'توثيق الأعطال المتكررة ورفعها للإدارة.', 'متابعة استفسارات الزوار والمنضمين الجدد.', 'تسليم تقرير بعدد التذاكر المنجزة أسبوعياً.'
+      ]},
+      { name: '7. منظم الفعاليات', tasks: [
+        'ابتكار أفكار فعاليات ومسابقات أسبوعية.', 'إعداد جدول الفعاليات والإعلان عنها.', 'إدارة الرومات الصوتية أثناء المسابقات.',
+        'ضمان نزاهة المسابقات والالتزام بالشروط.', 'تنسيق الجوائز مع الإدارة العليا.', 'تحفيز الأعضاء على التفاعل الإيجابي.',
+        'تصوير ومشاركة لقطات الفعاليات على تيك توك.', 'جمع آراء الأعضاء لتطوير الفعاليات القادمة.', 'التعاون مع المشرفين لضبط التنظيم.', 'رفع ملخص نجاح كل فعالية بعد انتهائها.'
+      ]}
+    ];
 
-    .card-meta {
-      font-size: 0.78rem;
-      color: var(--accent);
-      font-weight: 700;
-    }
+    const tabsEl = document.getElementById('rank-tabs');
+    const panelsEl = document.getElementById('rank-panels');
+    RANKS.forEach((r, idx) =&gt; {
+      const btn = document.createElement('button');
+      btn.className = 'rank-tab' + (idx === 0 ? ' active' : '');
+      btn.textContent = r.name;
+      btn.onclick = () =&gt; {
+        document.querySelectorAll('.rank-tab').forEach(b =&gt; b.classList.remove('active'));
+        document.querySelectorAll('.rank-panel').forEach(p =&gt; p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('rank-panel-' + idx).classList.add('active');
+      };
+      tabsEl.appendChild(btn);
 
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .card-desc {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .ranks-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px;
-    }
-
-    .rank-card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-    }
-
-    .rank-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-      color: var(--muted);
-    }
-
-    .rank-card p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--ink);
-      opacity: 0.9;
-    }
-
-    footer {
-      margin-top: 48px;
-      text-align: center;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <!-- بنر البداية مع صورة الشعار الكبيرة -->
-    <header class="hero-banner">
-      <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1200&auto=format&fit=crop" alt="Toor Banner" />
-      <div class="hero-content">
-        <div class="logo-box">
-          <img src="CD7C856F-8522-4CC1-AF46-5FE04CD9697D_DFE552ED-9039-48E6-8211-B58187DBE520.png" alt="Toor Logo" />
-          <div class="logo-title">
-            <h1>سيرفر Toor — البوابة الرسمية</h1>
-            <p>الوصول المباشر للقنوات، التذاكر، منصات التواصل، وهيكلة الرتب المعتمدة.</p>
-          </div>
-        </div>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://discord.com/channels/1567148826580623420/1567709673480519770" target="_blank" rel="noopener noreferrer">دخول الفويس الرئيسي</a>
-          <a class="btn btn-ghost" href="https://www.tiktok.com/@toor_b?_r=1&_t=ZS-9CVZpgEcITN" target="_blank" rel="noopener noreferrer">TikTok @toor_b</a>
-        </div>
-      </div>
-    </header>
-
-    <!-- الخدمات وقنوات التواصل -->
-    <div class="section-header">
-      <span class="section-icon">⚙️</span>
-      <h2>الخدمات وقنوات التواصل</h2>
-    </div>
-    <section class="grid-4">
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567709673480519770" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">DISCORD CHANNEL</span>
-        <span class="card-title">روم التكت والدعم</span>
-        <span class="card-desc">لفتح التذاكر وتقديم البلاغات والاستفسارات.</span>
-      </a>
-      <a class="card" href="https://www.tiktok.com/@toor_b?_r=1&_t=ZS-9CVZpgEcITN" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">SOCIAL MEDIA</span>
-        <span class="card-title">حساب التيك توك</span>
-        <span class="card-desc">متابعة البثوث والمحتوى الرسمي للسيرفر.</span>
-      </a>
-    </section>
-
-    <!-- القنوات الصوتية -->
-    <div class="section-header">
-      <span class="section-icon">🎙️</span>
-      <h2>القنوات الصوتية (Voice)</h2>
-    </div>
-    <section class="grid-4">
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567709265555234920" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 02</span>
-        <span class="card-title">الروم الصوتي 2</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567709673480519770" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 03</span>
-        <span class="card-title">الروم الصوتي 3</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567709802153381918" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 04</span>
-        <span class="card-title">الروم الصوتي 4</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567709879622307940" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 05</span>
-        <span class="card-title">الروم الصوتي 5</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567710003245359145" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 06</span>
-        <span class="card-title">الروم الصوتي 6</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567710080479142100" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 07</span>
-        <span class="card-title">الروم الصوتي 7</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567710157847138335" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 08</span>
-        <span class="card-title">الروم الصوتي 8</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567710209915359383" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 09</span>
-        <span class="card-title">الروم الصوتي 9</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567710277506564186" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 10</span>
-        <span class="card-title">الروم الصوتي 10</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-      <a class="card" href="https://discord.com/channels/1567148826580623420/1567710349623558224" target="_blank" rel="noopener noreferrer">
-        <span class="card-meta">🔊 TOOR | 11</span>
-        <span class="card-title">الروم الصوتي 11</span>
-        <span class="card-desc">انتقال مباشر للروم الصوتي</span>
-      </a>
-    </section>
-
-    <!-- هيكلة الرتب -->
-    <div class="section-header">
-      <span class="section-icon">👑</span>
-      <h2>هيكلة الرتب والمهام</h2>
-    </div>
-    <section class="ranks-grid">
-      <div class="rank-card">
-        <h3>الإدارة العليا (CO) — من SO إلى =</h3>
-        <p>القرارات السيادية، اعتماد الهيكلة والأنظمة، وتعيين القيادات.</p>
-      </div>
-      <div class="rank-card">
-        <h3>الإدارة العامة — Z، X ومن N إلى Admin</h3>
-        <p>الإشراف العام، متابعة الفريق الإداري، وحل القضايا الكبرى.</p>
-      </div>
-      <div class="rank-card">
-        <h3>الإدارة الوسطى</h3>
-        <p>تنظيم الرومات، متابعة التذاكر والبلاغات، وضبط النشاط اليومي.</p>
-      </div>
-      <div class="rank-card">
-        <h3>الرتب التفاعلية — من القلب إلى النجمة</h3>
-        <p>تدرج وترقية الأعضاء تلقائياً بناءً على التفاعل والحضور.</p>
-      </div>
-      <div class="rank-card">
-        <h3>الدعم والبثوث</h3>
-        <p>دعم السيرفر (Booster)، الإشعارات (Not)، وصلاحيات الوسائط والصوت.</p>
-      </div>
-    </section>
-
-    <footer>Toor Server Portal — واجهة رسمية ثلجية</footer>
-  </div>
-</body>
-</html>
+      const panel = document.createElement('div');
+      panel.id = 'rank-panel-' + idx;
+      panel.className = 'card rank-panel' + (idx === 0 ? ' active' : '');
+      panel.innerHTML = '&lt;h3&gt;' + r.name + '&lt;/h3&gt;&lt;ol class="task-list" style="margin-top:12px;"&gt;' +
+        r.tasks.map(t =&gt; '&lt;li&gt;' + t + '&lt;/li&gt;').join('') + '&lt;/ol&gt;';
+      panelsEl.appendChild(panel);
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
